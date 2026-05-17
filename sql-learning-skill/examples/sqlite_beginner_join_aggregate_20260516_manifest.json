@@ -1,0 +1,239 @@
+{
+  "session_id": "sqllearn-sqlite-beginner-join-aggregate-20260516",
+  "title": "SQLite 入门 JOIN 与聚合分组练习",
+  "dialect": "sqlite",
+  "difficulty": "beginner",
+  "topics": ["select", "join", "left_join", "group_by", "aggregate"],
+  "schema": [
+    {
+      "table": "customers",
+      "columns": [
+        { "name": "customer_id", "type": "integer", "primary_key": true },
+        { "name": "name", "type": "text", "not_null": true },
+        { "name": "city", "type": "text", "not_null": true }
+      ]
+    },
+    {
+      "table": "products",
+      "columns": [
+        { "name": "product_id", "type": "integer", "primary_key": true },
+        { "name": "product_name", "type": "text", "not_null": true },
+        { "name": "category", "type": "text", "not_null": true },
+        { "name": "price", "type": "real", "not_null": true }
+      ]
+    },
+    {
+      "table": "orders",
+      "columns": [
+        { "name": "order_id", "type": "integer", "primary_key": true },
+        { "name": "customer_id", "type": "integer", "references": "customers.customer_id" },
+        { "name": "order_date", "type": "text", "not_null": true },
+        { "name": "status", "type": "text", "not_null": true }
+      ]
+    },
+    {
+      "table": "order_items",
+      "columns": [
+        { "name": "item_id", "type": "integer", "primary_key": true },
+        { "name": "order_id", "type": "integer", "references": "orders.order_id" },
+        { "name": "product_id", "type": "integer", "references": "products.product_id" },
+        { "name": "quantity", "type": "integer", "not_null": true }
+      ]
+    }
+  ],
+  "seed_data": {
+    "customers": [
+      { "customer_id": 1, "name": "Alice", "city": "Shanghai" },
+      { "customer_id": 2, "name": "Ben", "city": "Beijing" },
+      { "customer_id": 3, "name": "Carla", "city": "Shanghai" },
+      { "customer_id": 4, "name": "Dev", "city": "Chengdu" },
+      { "customer_id": 5, "name": "Eva", "city": "Beijing" }
+    ],
+    "products": [
+      { "product_id": 10, "product_name": "Notebook", "category": "Stationery", "price": 6.0 },
+      { "product_id": 11, "product_name": "Pen", "category": "Stationery", "price": 2.5 },
+      { "product_id": 12, "product_name": "Mug", "category": "Home", "price": 12.0 },
+      { "product_id": 13, "product_name": "Tea", "category": "Food", "price": 18.0 },
+      { "product_id": 14, "product_name": "Lamp", "category": "Home", "price": 45.0 }
+    ],
+    "orders": [
+      { "order_id": 1001, "customer_id": 1, "order_date": "2026-05-01", "status": "paid" },
+      { "order_id": 1002, "customer_id": 1, "order_date": "2026-05-03", "status": "pending" },
+      { "order_id": 1003, "customer_id": 2, "order_date": "2026-05-04", "status": "paid" },
+      { "order_id": 1004, "customer_id": 3, "order_date": "2026-05-05", "status": "paid" },
+      { "order_id": 1005, "customer_id": 5, "order_date": "2026-05-06", "status": "cancelled" }
+    ],
+    "order_items": [
+      { "item_id": 1, "order_id": 1001, "product_id": 10, "quantity": 3 },
+      { "item_id": 2, "order_id": 1001, "product_id": 12, "quantity": 1 },
+      { "item_id": 3, "order_id": 1002, "product_id": 11, "quantity": 4 },
+      { "item_id": 4, "order_id": 1003, "product_id": 13, "quantity": 2 },
+      { "item_id": 5, "order_id": 1003, "product_id": 10, "quantity": 1 },
+      { "item_id": 6, "order_id": 1004, "product_id": 14, "quantity": 1 },
+      { "item_id": 7, "order_id": 1004, "product_id": 12, "quantity": 2 },
+      { "item_id": 8, "order_id": 1005, "product_id": 13, "quantity": 1 }
+    ]
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "sql_write",
+      "difficulty": "beginner",
+      "topics": ["join"],
+      "prompt": "列出每个订单的订单编号、客户姓名和订单状态。返回列 order_id、name、status，并按 order_id 升序排序。提示：orders 通过 customer_id 连接 customers。",
+      "expected_sql": "SELECT o.order_id, c.name, o.status FROM orders o JOIN customers c ON o.customer_id = c.customer_id ORDER BY o.order_id",
+      "grading": {
+        "method": "result_equivalence",
+        "points": 10,
+        "required_columns": ["order_id", "name", "status"],
+        "order_sensitive": true
+      },
+      "explanation": "orders 与 customers 按 customer_id 做 INNER JOIN，就能把订单和下单客户姓名放在同一行。"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "difficulty": "beginner",
+      "topics": ["left_join"],
+      "prompt": "如果要保留所有客户，即使某些客户没有订单，应该使用哪种 JOIN？",
+      "options": {
+        "A": "INNER JOIN",
+        "B": "LEFT JOIN",
+        "C": "CROSS JOIN",
+        "D": "只写 WHERE"
+      },
+      "correct_option": "B",
+      "grading": {
+        "method": "exact_match",
+        "points": 5
+      },
+      "explanation": "LEFT JOIN 会保留左表 customers 的全部行；没有匹配订单时，右表列会是 NULL。"
+    },
+    {
+      "id": "q3",
+      "type": "sql_write",
+      "difficulty": "beginner",
+      "topics": ["left_join", "group_by", "aggregate"],
+      "prompt": "统计每位客户的订单数，包括没有订单的客户。返回 name、order_count，按 customer_id 升序排序。提示：用 LEFT JOIN，并 COUNT(o.order_id)。",
+      "expected_sql": "SELECT c.name, COUNT(o.order_id) AS order_count FROM customers c LEFT JOIN orders o ON c.customer_id = o.customer_id GROUP BY c.customer_id, c.name ORDER BY c.customer_id",
+      "grading": {
+        "method": "result_equivalence",
+        "points": 10,
+        "required_columns": ["name", "order_count"],
+        "order_sensitive": true
+      },
+      "explanation": "COUNT(o.order_id) 只统计匹配到的非 NULL 订单编号，因此没有订单的客户会得到 0。"
+    },
+    {
+      "id": "q4",
+      "type": "fill_blank",
+      "difficulty": "beginner",
+      "topics": ["join"],
+      "prompt": "补全 JOIN 条件，列出每个订单明细的订单编号、商品名和数量。提示：order_items.product_id 对应 products.product_id。",
+      "template_sql": "SELECT oi.order_id, p.product_name, oi.quantity FROM order_items oi JOIN products p {{answer}} ORDER BY oi.item_id",
+      "expected_sql": "SELECT oi.order_id, p.product_name, oi.quantity FROM order_items oi JOIN products p ON oi.product_id = p.product_id ORDER BY oi.item_id",
+      "grading": {
+        "method": "result_equivalence",
+        "points": 10,
+        "required_columns": ["order_id", "product_name", "quantity"],
+        "order_sensitive": true
+      },
+      "explanation": "订单明细表保存 product_id，商品表也有 product_id，因此用这两个字段作为连接条件。"
+    },
+    {
+      "id": "q5",
+      "type": "sql_write",
+      "difficulty": "beginner",
+      "topics": ["join", "aggregate", "group_by"],
+      "prompt": "计算每个订单的商品总数量。返回 order_id、total_quantity，按 order_id 升序排序。提示：在 order_items 中按 order_id 分组并 SUM(quantity)。",
+      "expected_sql": "SELECT order_id, SUM(quantity) AS total_quantity FROM order_items GROUP BY order_id ORDER BY order_id",
+      "grading": {
+        "method": "result_equivalence",
+        "points": 10,
+        "required_columns": ["order_id", "total_quantity"],
+        "order_sensitive": true
+      },
+      "explanation": "同一订单可能有多条明细，按 order_id 分组后对 quantity 求和即可。"
+    },
+    {
+      "id": "q6",
+      "type": "sql_write",
+      "difficulty": "beginner",
+      "topics": ["join", "aggregate"],
+      "prompt": "列出已支付订单中每个订单的金额。返回 order_id、order_amount，按 order_id 升序排序。金额等于 quantity * price 的总和。提示：orders JOIN order_items JOIN products，并筛选 status = 'paid'。",
+      "expected_sql": "SELECT o.order_id, SUM(oi.quantity * p.price) AS order_amount FROM orders o JOIN order_items oi ON o.order_id = oi.order_id JOIN products p ON oi.product_id = p.product_id WHERE o.status = 'paid' GROUP BY o.order_id ORDER BY o.order_id",
+      "grading": {
+        "method": "result_equivalence",
+        "points": 15,
+        "required_columns": ["order_id", "order_amount"],
+        "order_sensitive": true
+      },
+      "explanation": "订单金额需要从明细数量和商品价格计算，筛选 paid 后按订单分组求和。"
+    },
+    {
+      "id": "q7",
+      "type": "sql_write",
+      "difficulty": "beginner",
+      "topics": ["join", "group_by", "aggregate"],
+      "prompt": "统计每个城市的客户数量。返回 city、customer_count，按 city 字母升序排序。提示：不需要 JOIN，只需要 customers 和 GROUP BY。",
+      "expected_sql": "SELECT city, COUNT(*) AS customer_count FROM customers GROUP BY city ORDER BY city",
+      "grading": {
+        "method": "result_equivalence",
+        "points": 10,
+        "required_columns": ["city", "customer_count"],
+        "order_sensitive": true
+      },
+      "explanation": "城市在 customers 表中，按 city 分组并 COUNT(*) 就能得到每个城市的客户数量。"
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "difficulty": "beginner",
+      "topics": ["aggregate", "group_by"],
+      "prompt": "下面哪一个表达式最适合统计每个客户有多少个订单？",
+      "options": {
+        "A": "SUM(o.status)",
+        "B": "COUNT(o.order_id)",
+        "C": "AVG(c.name)",
+        "D": "MAX(c.city)"
+      },
+      "correct_option": "B",
+      "grading": {
+        "method": "exact_match",
+        "points": 5
+      },
+      "explanation": "订单数量应该统计订单编号的个数，COUNT(o.order_id) 是最直接的写法。"
+    },
+    {
+      "id": "q9",
+      "type": "sql_write",
+      "difficulty": "beginner",
+      "topics": ["join", "group_by", "aggregate"],
+      "prompt": "统计每个商品类别一共卖出了多少件商品，包含所有订单状态。返回 category、units_sold，按 category 升序排序。提示：products JOIN order_items，然后按 category 分组。",
+      "expected_sql": "SELECT p.category, SUM(oi.quantity) AS units_sold FROM products p JOIN order_items oi ON p.product_id = oi.product_id GROUP BY p.category ORDER BY p.category",
+      "grading": {
+        "method": "result_equivalence",
+        "points": 10,
+        "required_columns": ["category", "units_sold"],
+        "order_sensitive": true
+      },
+      "explanation": "商品类别在 products 表，销量数量在 order_items 表，需要通过 product_id 连接后按 category 聚合。"
+    },
+    {
+      "id": "q10",
+      "type": "fill_blank",
+      "difficulty": "beginner",
+      "topics": ["group_by", "aggregate", "having"],
+      "prompt": "补全 HAVING 子句，找出至少有 2 个订单的客户。返回 name、order_count，按 name 升序排序。提示：聚合后的条件要用 HAVING，不要用 WHERE。",
+      "template_sql": "SELECT c.name, COUNT(o.order_id) AS order_count FROM customers c JOIN orders o ON c.customer_id = o.customer_id GROUP BY c.customer_id, c.name {{answer}} ORDER BY c.name",
+      "expected_sql": "SELECT c.name, COUNT(o.order_id) AS order_count FROM customers c JOIN orders o ON c.customer_id = o.customer_id GROUP BY c.customer_id, c.name HAVING COUNT(o.order_id) >= 2 ORDER BY c.name",
+      "grading": {
+        "method": "result_equivalence",
+        "points": 15,
+        "required_columns": ["name", "order_count"],
+        "order_sensitive": true
+      },
+      "explanation": "WHERE 过滤原始行，HAVING 过滤分组后的聚合结果；这里要筛选订单数至少为 2 的客户。"
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SQL Learning Skill Exam Manifest",
+  "type": "object",
+  "required": ["session_id", "dialect", "difficulty", "topics", "schema", "seed_data", "questions"],
+  "properties": {
+    "session_id": { "type": "string", "minLength": 1 },
+    "title": { "type": "string" },
+    "dialect": { "enum": ["mysql", "sqlite", "duckdb"] },
+    "difficulty": { "enum": ["simple", "medium", "hard", "beginner", "intermediate", "advanced", "expert"] },
+    "topics": { "type": "array", "items": { "type": "string" } },
+    "schema": {
+      "description": "Learner-visible table definitions. Must be shown with seed_data before any question is presented.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["table", "columns"],
+        "properties": {
+          "table": { "type": "string" },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["name", "type"],
+              "properties": {
+                "name": { "type": "string" },
+                "type": { "type": "string" },
+                "primary_key": { "type": "boolean" },
+                "not_null": { "type": "boolean" },
+                "references": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "seed_data": {
+      "description": "Learner-visible original sandbox rows. Must be shown before any question so the learner can reason from the database.",
+      "type": "object"
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "prompt", "grading", "explanation"],
+        "properties": {
+          "id": { "type": "string" },
+          "type": { "enum": ["sql_write", "multiple_choice", "fill_blank"] },
+          "difficulty": { "type": "string" },
+          "topics": { "type": "array", "items": { "type": "string" } },
+          "prompt": {
+            "description": "Learner-visible question text. It may state the goal, required output columns, and ordering, but must not include answer-leaking SQL fragments.",
+            "type": "string"
+          },
+          "expected_sql": {
+            "description": "Grading-only reference SQL. Never show before grading.",
+            "type": "string"
+          },
+          "options": {
+            "description": "Learner-visible multiple-choice options. Agent-form descriptions must remain neutral and must not add hints or correctness signals.",
+            "type": "object"
+          },
+          "correct_option": {
+            "description": "Grading-only answer key. Never show before grading.",
+            "type": "string"
+          },
+          "template_sql": {
+            "description": "Learner-visible fill-blank template. It must not include the replacement answer.",
+            "type": "string"
+          },
+          "grading": {
+            "type": "object",
+            "required": ["method", "points"],
+            "properties": {
+              "method": { "enum": ["result_equivalence", "exact_match"] },
+              "points": { "type": "number", "minimum": 0 },
+              "order_sensitive": { "type": "boolean" },
+              "required_columns": { "type": "array", "items": { "type": "string" } }
+            }
+          },
+          "explanation": {
+            "description": "Post-grading explanation. Never show before the learner submits an answer.",
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

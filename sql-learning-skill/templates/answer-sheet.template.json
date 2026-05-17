@@ -1,0 +1,9 @@
+{
+  "session_id": "sqllearn-example-001",
+  "learner_id": "local-learner",
+  "answers": {
+    "q1": "SELECT ...",
+    "q2": "A",
+    "q3": "LEFT JOIN orders o ON c.customer_id = o.customer_id"
+  }
+}

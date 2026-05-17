@@ -1,0 +1,92 @@
+{
+  "session_id": "sqllearn-beginner-joins-001",
+  "title": "Beginner Joins and Aggregates",
+  "dialect": "sqlite",
+  "difficulty": "beginner",
+  "topics": ["select", "join", "group_by", "left_join"],
+  "schema": [
+    {
+      "table": "customers",
+      "columns": [
+        { "name": "customer_id", "type": "integer", "primary_key": true },
+        { "name": "name", "type": "text", "not_null": true },
+        { "name": "city", "type": "text" }
+      ]
+    },
+    {
+      "table": "orders",
+      "columns": [
+        { "name": "order_id", "type": "integer", "primary_key": true },
+        { "name": "customer_id", "type": "integer", "references": "customers.customer_id" },
+        { "name": "order_total", "type": "real", "not_null": true },
+        { "name": "status", "type": "text", "not_null": true }
+      ]
+    }
+  ],
+  "seed_data": {
+    "customers": [
+      { "customer_id": 1, "name": "Alice", "city": "Tokyo" },
+      { "customer_id": 2, "name": "Ben", "city": "Paris" },
+      { "customer_id": 3, "name": "Carla", "city": "Tokyo" },
+      { "customer_id": 4, "name": "Dev", "city": "Berlin" }
+    ],
+    "orders": [
+      { "order_id": 101, "customer_id": 1, "order_total": 120.0, "status": "paid" },
+      { "order_id": 102, "customer_id": 1, "order_total": 80.0, "status": "pending" },
+      { "order_id": 103, "customer_id": 2, "order_total": 50.0, "status": "paid" },
+      { "order_id": 104, "customer_id": 3, "order_total": 75.5, "status": "paid" }
+    ]
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "sql_write",
+      "difficulty": "beginner",
+      "topics": ["join", "where"],
+      "prompt": "List each paid order with customer name and order total. Return columns name and order_total ordered by order_id.",
+      "expected_sql": "SELECT c.name, o.order_total FROM customers c JOIN orders o ON c.customer_id = o.customer_id WHERE o.status = 'paid' ORDER BY o.order_id",
+      "grading": {
+        "method": "result_equivalence",
+        "points": 10,
+        "required_columns": ["name", "order_total"],
+        "order_sensitive": true
+      },
+      "explanation": "Join customers to orders on customer_id and filter paid orders before ordering by order_id."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "difficulty": "beginner",
+      "topics": ["left_join"],
+      "prompt": "Which join keeps customers who have no matching orders?",
+      "options": {
+        "A": "INNER JOIN",
+        "B": "LEFT JOIN",
+        "C": "CROSS JOIN",
+        "D": "SELF JOIN"
+      },
+      "correct_option": "B",
+      "grading": {
+        "method": "exact_match",
+        "points": 5
+      },
+      "explanation": "A LEFT JOIN keeps all rows from the left table, including customers without matching orders."
+    },
+    {
+      "id": "q3",
+      "type": "fill_blank",
+      "difficulty": "beginner",
+      "topics": ["left_join", "group_by"],
+      "prompt": "Fill the blank to count orders per customer while keeping customers with zero orders.",
+      "template_sql": "SELECT c.name, COUNT(o.order_id) AS order_count FROM customers c {{answer}} GROUP BY c.customer_id, c.name ORDER BY c.customer_id",
+      "expected_sql": "SELECT c.name, COUNT(o.order_id) AS order_count FROM customers c LEFT JOIN orders o ON c.customer_id = o.customer_id GROUP BY c.customer_id, c.name ORDER BY c.customer_id",
+      "grading": {
+        "method": "result_equivalence",
+        "points": 10,
+        "required_columns": ["name", "order_count"],
+        "order_sensitive": true
+      },
+      "explanation": "The LEFT JOIN preserves Dev even though Dev has no orders, producing order_count 0."
+    }
+  ]
+}
